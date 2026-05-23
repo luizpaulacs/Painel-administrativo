@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Admin | Gestão de Agenda · Essenza</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #eef2f9 0%, #e2e8f2 100%);
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(0px);
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.2), 0 2px 10px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* cabeçalho elegante */
+        .topo-painel {
+            background: #0F2C27;
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .topo-painel h2 {
+            color: white;
+            font-weight: 700;
+            font-size: 1.7rem;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topo-painel h2::before {
+            content: "📋";
+            font-size: 1.7rem;
+        }
+
+        .btn-novo-agendamento {
+            background: linear-gradient(105deg, #2C8F6E, #226E53);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 2.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-novo-agendamento:hover {
+            background: linear-gradient(105deg, #207a5a, #1a5e45);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Abas modernas */
+        .abas {
+            display: flex;
+            gap: 0.75rem;
+            padding: 1rem 2rem 0 2rem;
+            background: white;
+            border-bottom: 1px solid #E9EDF2;
+        }
+
+        .aba-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: transparent;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #55657b;
+            cursor: pointer;
+            border-radius: 2rem 2rem 0 0;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .aba-btn:hover {
+            color: #1F6E54;
+            background: #F0F7F4;
+        }
+
+        .aba-btn.ativa {
+            color: #1C6A50;
+            background: #F5F9F7;
+            font-weight: 700;
+        }
+
+        .aba-btn.ativa::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: #2C8F6E;
+            border-radius: 3px 3px 0 0;
+        }
+
+        /* Filtros áreas */
+        .filtro-painel {
+            display: none;
+            background: #FCFDFE;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #EDF2F7;
+        }
+
+        .filtro-painel.ativo {
+            display: block;
+            animation: fadeSlide 0.25s ease;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .grupo-campos {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            align-items: flex-end;
+            justify-content: flex-start;
+        }
+
+        .grupo-campos label {
+            font-weight: 600;
+            color: #1E2F3D;
+            font-size: 0.85rem;
+            margin-bottom: 0.2rem;
+            display: block;
+        }
+
+        .grupo-campos input, .grupo-campos select {
+            padding: 0.7rem 1rem;
+            border-radius: 1.2rem;
+            border: 1.5px solid #E2E8F0;
+            background: white;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .grupo-campos input:focus {
+            border-color: #2C8F6E;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(44, 143, 110, 0.2);
+        }
+
+        #btn-filtrar-periodo {
+            background: #2C8F6E;
+            border: none;
+            padding: 0.7rem 1.7rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 0.6rem;
+            font-size: 0.85rem;
+        }
+
+        #btn-filtrar-periodo:hover {
+            background: #1E6C52;
+            transform: scale(0.97);
+        }
+
+        /* Tabela responsiva com design clean */
+        .tabela-responsiva {
+            overflow-x: auto;
+            padding: 0 2rem 2rem 2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 1.2rem;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem 1rem;
+            background-color: #1F2F38;
+            color: #F0F6FA;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        td {
+            padding: 1rem 1rem;
+            border-bottom: 1px solid #EBF0F5;
+            color: #1F2E3A;
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background-color: #FAFDFB;
+        }
+
+        .badge-horario {
+            background: #E9F4EF;
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: inline-block;
+            color: #1C6A50;
+        }
+
+        .btn-cancelar {
+            background: transparent;
+            border: 1px solid #E2B9B5;
+            color: #C34A3A;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-cancelar:hover {
+            background: #FCE8E6;
+            border-color: #C34A3A;
+            transform: scale(0.96);
+        }
+
+        /* Modal refinado */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1100;
+        }
+
+        .modal-conteudo {
+            background: white;
+            padding: 1.8rem 2rem 2rem;
+            border-radius: 1.8rem;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 35px 50px -15px rgba(0, 0, 0, 0.3);
+            animation: modalPop 0.2s ease;
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-conteudo h3 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #1B3B32;
+            margin-bottom: 1.2rem;
+            text-align: center;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .campo label {
+            font-weight: 600;
+            color: #2D4A3E;
+        }
+
+        .campo input, .campo select {
+            padding: 0.8rem 1rem;
+            border-radius: 1.2rem;
+            border: 1.5px solid #E2E8F0;
+            font-size: 0.9rem;
+        }
+
+        .modal-botoes {
+            display: flex;
+            gap: 0.8rem;
+            justify-content: flex-end;
+            margin-top: 1rem;
+        }
+
+        .btn-fechar {
+            background: #F0F2F5;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #4a5b6e;
+        }
+
+        .btn-salvar {
+            background: #2C8F6E;
+            border: none;
+            padding: 0.7rem 1.4rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-salvar:hover {
+            background: #1F7357;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 0.8rem;
+            }
+            .topo-painel {
+                padding: 1rem 1.2rem;
+            }
+            .topo-painel h2 {
+                font-size: 1.3rem;
+            }
+            .abas {
+                padding: 0.6rem 1rem 0 1rem;
+            }
+            .filtro-painel {
+                padding: 1rem;
+            }
+            .tabela-responsiva {
+                padding: 0 1rem 1.5rem 1rem;
+            }
+            th, td {
+                padding: 0.7rem 0.6rem;
+                font-size: 0.8rem;
+            }
+            .grupo-campos {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2.5rem;
+            background: #FAFCFE;
+            border-radius: 1.5rem;
+            color: #7D8E9F;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="topo-painel">
+        <h2>Gestão da Agenda · Clínica Essenza</h2>
+        <button class="btn-novo-agendamento" onclick="abrirModal()">+ Agendamento manual</button>
+    </div>
+    
+    <div class="abas">
+        <button id="aba-dia-btn" class="aba-btn ativa" onclick="mudarAba('dia')">📅 Por Dia</button>
+        <button id="aba-periodo-btn" class="aba-btn" onclick="mudarAba('periodo')">📆 Por Período</button>
+    </div>
+
+    <div id="painel-dia" class="filtro-painel ativo">
+        <div class="grupo-campos">
+            <div style="flex:1; min-width:180px;">
+                <label>📌 Data específica</label>
+                <input type="date" id="data-filtro" style="width:100%;">
+            </div>
+        </div>
+    </div>
+
+    <div id="painel-periodo" class="filtro-painel">
+        <div class="grupo-campos">
+            <div style="flex:1;">
+                <label>📅 Data inicial</label>
+                <input type="date" id="data-inicio" style="width:100%;">
+            </div>
+            <div style="flex:1;">
+                <label>📅 Data final</label>
+                <input type="date" id="data-fim" style="width:100%;">
+            </div>
+            <button id="btn-filtrar-periodo">🔍 Filtrar período</button>
+        </div>
+    </div>
+
+    <div class="tabela-responsiva">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Horário</th>
+                    <th>Cliente</th>
+                    <th style="width: 100px;">Ações</th>
+                </tr>
+            </thead>
+            <tbody id="lista-agendamentos">
+                <tr><td colspan="4" class="empty-state">⏳ Carregando compromissos...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- MODAL DE AGENDAMENTO MANUAL -->
+<div id="modal-agendamento" class="modal">
+    <div class="modal-conteudo">
+        <h3>✏️ Novo agendamento</h3>
+        <div class="campo">
+            <label>👤 Nome completo</label>
+            <input type="text" id="modal-nome" placeholder="Ex: Carla Menezes (balcão)" autocomplete="off">
+        </div>
+        <div class="campo">
+            <label>📆 Data da consulta</label>
+            <input type="date" id="modal-data">
+        </div>
+        <div class="campo">
+            <label>⏰ Horário</label>
+            <select id="modal-horario">
+                <option value="08:00">08:00</option>
+                <option value="09:00">09:00</option>
+                <option value="10:00">10:00</option>
+                <option value="11:00">11:00</option>
+                <option value="13:00">13:00</option>
+                <option value="14:00">14:00</option>
+                <option value="15:00">15:00</option>
+                <option value="16:00">16:00</option>
+                <option value="17:00">17:00</option>
+            </select>
+        </div>
+        <div class="modal-botoes">
+            <button class="btn-fechar" onclick="fecharModal()">Cancelar</button>
+            <button class="btn-salvar" id="btn-salvar-manual">Salvar agendamento</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import { getFirestore, collection, getDocs, doc, deleteDoc, addDoc, query, where } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+    // Configuração idêntica ao front de agendamento (mesmo projeto)
+    const firebaseConfig = {
+        apiKey: "AIzaSyC_ho9Kls9ThSKUJEp1ER20InLHcEwRhVI",
+        authDomain: "consultorio-c32cb.firebaseapp.com",
+        projectId: "consultorio-c32cb",
+        storageBucket: "consultorio-c32cb.firebasestorage.app",
+        messagingSenderId: "142760018903",
+        appId: "1:142760018903:web:ac7d05870cc81b28bc0192"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Referências DOM
+    const inputDataFiltro = document.getElementById("data-filtro");
+    const inputDataInicio = document.getElementById("data-inicio");
+    const inputDataFim = document.getElementById("data-fim");
+    const btnFiltrarPeriodo = document.getElementById("btn-filtrar-periodo");
+    const tabelaCorpo = document.getElementById("lista-agendamentos");
+    const btnSalvarManual = document.getElementById("btn-salvar-manual");
+
+    // Data atual para evitar confusão
+    const hoje = new Date().toISOString().split('T')[0];
+    inputDataFiltro.value = hoje;
+    inputDataInicio.value = hoje;
+    inputDataFim.value = hoje;
+
+    // Estado controle da aba ativa
+    let abaAtual = 'dia';
+
+    // Função principal de carregar conforme modo
+    async function carregarAgendamentos(modo, dataDia = null, inicio = null, fim = null) {
+        tabelaCorpo.innerHTML = `<tr><td colspan="4" style="text-align:center; padding: 2rem;">🔄 Sincronizando agenda...</td></tr>`;
+        
+        try {
+            const q = query(collection(db, "agendamentos"));
+            const querySnapshot = await getDocs(q);
+            const todosAgendamentos = [];
+            querySnapshot.forEach(docSnap => {
+                todosAgendamentos.push({ id: docSnap.id, ...docSnap.data() });
+            });
+
+            let filtrados = [];
+            if (modo === 'dia' && dataDia) {
+                filtrados = todosAgendamentos.filter(item => item.data === dataDia);
+            } else if (modo === 'periodo' && inicio && fim) {
+                filtrados = todosAgendamentos.filter(item => item.data >= inicio && item.data <= fim);
+            } else {
+                filtrados = [];
+            }
+
+            if (filtrados.length === 0) {
+                tabelaCorpo.innerHTML = `<tr><td colspan="4" class="empty-state">📭 Nenhum compromisso encontrado no período selecionado.</td></tr>`;
+                return;
+            }
+
+            // Ordenação por data + horário
+            filtrados.sort((a, b) => {
+                if (a.data !== b.data) return a.data.localeCompare(b.data);
+                return a.horario.localeCompare(b.horario);
+            });
+
+            tabelaCorpo.innerHTML = "";
+            filtrados.forEach(agend => {
+                const [ano, mes, dia] = agend.data.split('-');
+                const dataFormatada = `${dia}/${mes}/${ano}`;
+                const linha = document.createElement("tr");
+                linha.innerHTML = `
+                    <td style="font-weight:500;">${dataFormatada}</td>
+                    <td><span class="badge-horario">${agend.horario}</span></td>
+                    <td>${escapeHtml(agend.nome)}</td>
+                    <td>
+                        <button class="btn-cancelar" data-id="${agend.id}" data-cliente="${escapeHtml(agend.nome)}" data-horario="${agend.horario}">
+                            Cancelar
+                        </button>
+                    </td>
+                `;
+                tabelaCorpo.appendChild(linha);
+            });
+
+            // Vincular eventos de cancelamento
+            document.querySelectorAll(".btn-cancelar").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    const id = btn.getAttribute("data-id");
+                    const cliente = btn.getAttribute("data-cliente");
+                    const horario = btn.getAttribute("data-horario");
+                    cancelarAgendamento(id, cliente, horario);
+                });
+            });
+
+        } catch (error) {
+            console.error("Firestore error:", error);
+            tabelaCorpo.innerHTML = `<tr><td colspan="4" class="empty-state" style="color:#c0392b;">⚠️ Erro de conexão. Verifique regras do Firebase.</td></tr>`;
+        }
+    }
+
+    function escapeHtml(texto) {
+        if (!texto) return '';
+        return texto.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // Cancelamento de agendamento
+    async function cancelarAgendamento(id, cliente, horario) {
+        if (!confirm(`🗑️ Deseja cancelar o agendamento de "${cliente}" às ${horario}?\nEssa ação é irreversível.`)) return;
+        try {
+            await deleteDoc(doc(db, "agendamentos", id));
+            // Recarregar conforme aba atual
+            if (abaAtual === 'dia') {
+                carregarAgendamentos('dia', inputDataFiltro.value);
+            } else {
+                carregarAgendamentos('periodo', null, inputDataInicio.value, inputDataFim.value);
+            }
+            // feedback visual suave
+            const toastMsg = document.createElement('div');
+            toastMsg.innerText = '✅ Agendamento cancelado com sucesso!';
+            toastMsg.style.position = 'fixed';
+            toastMsg.style.bottom = '20px';
+            toastMsg.style.left = '50%';
+            toastMsg.style.transform = 'translateX(-50%)';
+            toastMsg.style.backgroundColor = '#1F2A3A';
+            toastMsg.style.color = 'white';
+            toastMsg.style.padding = '10px 20px';
+            toastMsg.style.borderRadius = '40px';
+            toastMsg.style.fontSize = '0.85rem';
+            toastMsg.style.zIndex = '1200';
+            toastMsg.style.fontWeight = '500';
+            document.body.appendChild(toastMsg);
+            setTimeout(() => toastMsg.remove(), 2500);
+        } catch (error) {
+            alert("Erro ao remover agendamento: " + error.message);
+        }
+    }
+
+    // função de salvar agendamento manual com verificação de conflito
+    async function salvarAgendamentoManual() {
+        const nome = document.getElementById("modal-nome").value.trim();
+        const data = document.getElementById("modal-data").value;
+        const horario = document.getElementById("modal-horario").value;
+
+        if (!nome || nome.length < 2) {
+            alert("❌ Informe o nome completo do paciente.");
+            return;
+        }
+        if (!data) {
+            alert("❌ Selecione uma data válida.");
+            return;
+        }
+
+        // Bloquear data passada? (Opcional mas profissional)
+        const hojeDate = new Date();
+        hojeDate.setHours(0,0,0,0);
+        const dataSelecionada = new Date(data);
+        if (dataSelecionada < hojeDate) {
+            alert("⛔ Não é possível agendar em datas passadas.");
+            return;
+        }
+
+        try {
+            // Verificar conflito no mesmo horário e data
+            const conflitoQuery = query(collection(db, "agendamentos"), where("data", "==", data), where("horario", "==", horario));
+            const conflitoSnap = await getDocs(conflitoQuery);
+            if (!conflitoSnap.empty) {
+                alert(`⚠️ Horário ${horario} já está ocupado para o dia ${data}. Escolha outro horário.`);
+                return;
+            }
+
+            // Inserir registro
+            await addDoc(collection(db, "agendamentos"), {
+                nome: nome + " (adm)",
+                data: data,
+                horario: horario,
+                criadoEm: new Date().toISOString(),
+                origem: "painel_admin"
+            });
+            fecharModal();
+            // Recarregar aba atual
+            if (abaAtual === 'dia') {
+                if (inputDataFiltro.value === data) carregarAgendamentos('dia', data);
+                else carregarAgendamentos('dia', inputDataFiltro.value);
+            } else {
+                carregarAgendamentos('periodo', null, inputDataInicio.value, inputDataFim.value);
+            }
+            alert("✨ Agendamento manual registrado com sucesso!");
+        } catch (err) {
+            console.error(err);
+            alert("Erro ao gravar. Verifique permissões do Firestore.");
+        }
+    }
+
+    // Eventos de interface
+    inputDataFiltro.addEventListener("change", () => {
+        if (abaAtual === 'dia' && inputDataFiltro.value) {
+            carregarAgendamentos('dia', inputDataFiltro.value);
+        }
+    });
+
+    btnFiltrarPeriodo.addEventListener("click", () => {
+        if (inputDataInicio.value && inputDataFim.value) {
+            if (inputDataInicio.value > inputDataFim.value) {
+                alert("Data inicial não pode ser maior que a final.");
+                return;
+            }
+            carregarAgendamentos('periodo', null, inputDataInicio.value, inputDataFim.value);
+        } else {
+            alert("Preencha data inicial e final.");
+        }
+    });
+
+    window.mudarAba = function(tipo) {
+        abaAtual = tipo;
+        const abaDia = document.getElementById("aba-dia-btn");
+        const abaPeriodo = document.getElementById("aba-periodo-btn");
+        const painelDia = document.getElementById("painel-dia");
+        const painelPeriodo = document.getElementById("painel-periodo");
+
+        if (tipo === 'dia') {
+            abaDia.classList.add("ativa");
+            abaPeriodo.classList.remove("ativa");
+            painelDia.classList.add("ativo");
+            painelPeriodo.classList.remove("ativo");
+            carregarAgendamentos('dia', inputDataFiltro.value);
+        } else {
+            abaPeriodo.classList.add("ativa");
+            abaDia.classList.remove("ativa");
+            painelPeriodo.classList.add("ativo");
+            painelDia.classList.remove("ativo");
+            carregarAgendamentos('periodo', null, inputDataInicio.value, inputDataFim.value);
+        }
+    }
+
+    // Modal functions
+    window.abrirModal = function() {
+        const modal = document.getElementById("modal-agendamento");
+        modal.style.display = "flex";
+        // definir data padrão como a data atual do filtro ou hoje
+        const dataSugerida = (abaAtual === 'dia' && inputDataFiltro.value) ? inputDataFiltro.value : hoje;
+        document.getElementById("modal-data").value = dataSugerida;
+        document.getElementById("modal-nome").value = "";
+        document.getElementById("modal-horario").value = "09:00";
+    }
+    window.fecharModal = function() {
+        document.getElementById("modal-agendamento").style.display = "none";
+    }
+
+    btnSalvarManual.addEventListener("click", salvarAgendamentoManual);
+
+    // Inicialização padrão
+    carregarAgendamentos('dia', hoje);
+    
+    // Ajuste extra: caso usuário clicar fora do modal fecha
+    window.onclick = function(event) {
+        const modal = document.getElementById("modal-agendamento");
+        if (event.target === modal) fecharModal();
+    }
+</script>
+</body>
+</html>
